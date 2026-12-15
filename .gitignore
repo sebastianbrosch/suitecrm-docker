@@ -1,0 +1,7 @@
+# environment configuration
+.env
+.env.*
+!.env.example
+
+# development
+.vscode/

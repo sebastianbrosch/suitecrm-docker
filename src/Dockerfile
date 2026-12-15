@@ -64,18 +64,10 @@ RUN mkdir -p /opt/suitecrm /opt/suitecrm-package \
     && test -f /opt/suitecrm/bin/console \
     && test -f /opt/suitecrm/public/index.php
 
-
-
-
-
 # adds the crontab file to the directory for system-wide crontab files.
 # also make sure that the owner and permissions are set correctly.
 COPY conf/cron /etc/cron.d/suitecrm
 RUN chmod 0644 /etc/cron.d/suitecrm && chown root:root /etc/cron.d/suitecrm
-
-
-
-
 
 # Scripts
 COPY --chmod=0755 scripts/entrypoint.sh /usr/local/bin/suitecrm-entrypoint
@@ -85,7 +77,6 @@ COPY --chmod=0755 scripts/suitecrm-worker.sh /usr/local/bin/suitecrm-worker
 
 WORKDIR /var/www/html
 
-
 VOLUME ["/var/www/html"]
 
 EXPOSE 80
@@ -94,6 +85,15 @@ STOPSIGNAL SIGTERM
 
 HEALTHCHECK --interval=30s --timeout=10s --start-period=120s --retries=3 \
     CMD ["/usr/local/bin/suitecrm-healthcheck"]
+
+LABEL org.opencontainers.image.authors="Sebastian Brosch <code@sebastianbrosch.de>" \
+      org.opencontainers.image.created="${BUILD_DATE}" \
+      org.opencontainers.image.description="Unofficial Docker image for SuiteCRM" \
+      org.opencontainers.image.licenses="GPL-3.0-only" \
+      org.opencontainers.image.source="https://github.com/sebastianbrosch/suitecrm-docker" \
+      org.opencontainers.image.title="SuiteCRM" \
+      org.opencontainers.image.url="https://github.com/sebastianbrosch/suitecrm-docker" \
+      org.opencontainers.image.version="${SUITECRM_VERSION}"
 
 ENTRYPOINT ["/usr/local/bin/suitecrm-entrypoint"]
 

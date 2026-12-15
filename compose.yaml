@@ -1,0 +1,96 @@
+version: "3.8"
+
+services:
+  suitecrm:
+    image: local/suitecrm:${VERSION_SUITECRM:-8.10.2}
+
+    stop_grace_period: 120s
+
+    ports:
+      - target: 80
+        published: 8080
+        protocol: tcp
+        mode: ingress
+
+    environment:
+      TZ: Europe/Berlin
+      SUITECRM_AUTO_INSTALL: "true"
+      SUITECRM_AUTO_UPGRADE: ${SUITECRM_AUTO_UPGRADE:-false}
+      SUITECRM_UPGRADE_METADATA_MERGE: ${SUITECRM_UPGRADE_METADATA_MERGE:-keep}
+      SUITECRM_SITE_URL: ${SUITECRM_SITE_URL}
+      SUITECRM_ADMIN_USER: ${SUITECRM_ADMIN_USER}
+      SUITECRM_ADMIN_PASSWORD: ${SUITECRM_ADMIN_PASSWORD}
+      SUITECRM_DEMO_DATA: "no"
+      SUITECRM_DB_HOST: database
+      SUITECRM_DB_PORT: "3306"
+      SUITECRM_DB_NAME: suitecrm
+      SUITECRM_DB_USER: suitecrm
+      SUITECRM_DB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - suitecrm:/var/www/html
+
+    networks:
+      - backend
+
+    deploy:
+      restart_policy:
+        condition: any
+        delay: 10s
+
+      update_config:
+        parallelism: 1
+        order: stop-first
+        failure_action: pause
+
+      rollback_config:
+        parallelism: 1
+        order: stop-first
+
+  database:
+    image: mariadb:${VERSION_SUITECRM:-11.4}
+
+    stop_grace_period: 60s
+
+    environment:
+      TZ: Europe/Berlin
+      MARIADB_DATABASE: suitecrm
+      MARIADB_USER: suitecrm
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - database:/var/lib/mysql
+
+    networks:
+      - backend
+
+    healthcheck:
+      test:
+        - CMD
+        - healthcheck.sh
+        - --connect
+        - --innodb_initialized
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+    deploy:
+      restart_policy:
+        condition: any
+        delay: 10s
+
+      update_config:
+        parallelism: 1
+        order: stop-first
+        failure_action: pause
+
+volumes:
+  suitecrm:
+    driver: local
+
+  database:
+    driver: local
+
+networks:
+  backend:
+    driver: overlay

@@ -276,7 +276,7 @@ function check_version() {
 # Outputs:
 #   The database's availability status.
 ###############################################################################
-wait_for_database() {
+function wait_for_database() {
   log "Waiting for database..."
 
   local attempts=0
@@ -328,7 +328,7 @@ wait_for_database() {
 # Outputs:
 #   The current installation status.
 ###############################################################################
-install_suitecrm() {
+function install_suitecrm() {
   if [[ -f "${INSTALLING_FILE}" ]]; then
     fail "Previous installation did not complete. Manual inspection required."
   fi
@@ -381,6 +381,9 @@ install_suitecrm() {
   log "SuiteCRM successfully installed!"
 }
 
+###############################################################################
+# This is the main part of the script.
+###############################################################################
 cd "${APP_DIR}"
 
 case "${1:-}" in
