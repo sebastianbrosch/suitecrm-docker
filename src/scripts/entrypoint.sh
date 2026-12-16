@@ -71,7 +71,7 @@ function is_installed() {
 }
 
 ###############################################################################
-# Sets the permissions of the SuiteCRM files.
+# Sets the permissions and ownership for the SuiteCRM files.
 # Globals:
 #   APP_DIR
 # Arguments:
@@ -80,10 +80,46 @@ function is_installed() {
 function set_permissions() {
   log "setting file permissions"
 
-  find "${APP_DIR}" -type d -not -perm 2755 -exec chmod 2755 {} \;
-  find "${APP_DIR}" -type f -not -perm 0644 -exec chmod 0644 {} \;
-  find "${APP_DIR}" ! -user www-data -exec chown www-data:www-data {} \;
-  chmod +x "${APP_DIR}/bin/console"
+  # Set ownership without dereferencing symbolic links.
+  find "${APP_DIR}" \( -not -user www-data -o -not -group www-data \) \
+    -exec chown -h www-data:www-data {} +
+
+  # Set directory permissions and enable group inheritance.
+  find "${APP_DIR}" -type d -not -perm 2755 -exec chmod 2755 {} +
+
+  # Set regular file permissions, excluding files with special permissions.
+  find "${APP_DIR}" -type f \
+    -not -path "${APP_DIR}/bin/console" \
+    -not -path "${APP_DIR}/.env.local" \
+    -not -path "${APP_DIR}/public/legacy/config.php" \
+    -not -path "${APP_DIR}/public/legacy/config_override.php" \
+    -not -perm 0644 \
+    -exec chmod 0644 {} +
+
+  # Make the SuiteCRM console executable.
+  find "${APP_DIR}/bin/console" -type f  -not -perm 0755 -exec chmod 0755 {} +
+
+  set_config_permissions
+}
+
+###############################################################################
+# Restricts access to sensitive SuiteCRM configuration files.
+# Globals:
+#   APP_DIR
+# Arguments:
+#   None
+###############################################################################
+function set_config_permissions() {
+  local file
+  for file in \
+    "${APP_DIR}/.env.local" \
+    "${APP_DIR}/public/legacy/config.php" \
+    "${APP_DIR}/public/legacy/config_override.php"
+  do
+    if [[ -f "${file}" && ! -L "${file}" ]]; then
+      chmod 0600 "${file}"
+    fi
+  done
 }
 
 ###############################################################################
@@ -375,6 +411,8 @@ function install_suitecrm() {
     -d "${SUITECRM_DEMO_DATA:-no}"
 
   is_installed || fail "Installation could not be verified!"
+
+  set_config_permissions
 
   rm -f "${INSTALLING_FILE}"
 
