@@ -47,7 +47,7 @@ services:
         order: stop-first
 
   database:
-    image: mariadb:${VERSION_SUITECRM:-11.4}
+    image: mariadb:${VERSION_MARIADB:-11.4}
 
     stop_grace_period: 60s
 
