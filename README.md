@@ -4,10 +4,12 @@ An unofficial Docker image for SuiteCRM.
 
 ## Build
 
-Build the image using the `build.sh` script:
+You can use the `build.sh` script to build the Docker image. Specify the 
+version with the first parameter and the checksum for the ZIP archive with the 
+second parameter.
 
 ```bash
-./build.sh 8.10.2
+./build.sh 8.10.2 ac4693d10ea2d6cd20b3256098781d134599d88878fb24e8dc127038d624f5a8
 ```
 
 ## Configuration
@@ -30,15 +32,15 @@ docker swarm init                 # only once
 ./install.sh --install
 ```
 
-The stack is named `crm`, so the application volumes are `crm_suitecrm` and
-`crm_database`.
+The stack is named `suitecrm`, so the application volumes are 
+`suitecrm_suitecrm` and `suitecrm_database`.
 
 ## Upgrade
 
 The entrypoint only upgrades when `SUITECRM_AUTO_UPGRADE=true` is set. Before
 upgrading, **back up the database and the SuiteCRM volume**.
 
-1. Back up the database and the `crm_suitecrm` volume.
+1. Back up the database and the `suitecrm_suitecrm` volume.
 2. Check the supported upgrade path and the compatibility matrix for the target
    version.
 3. Build the new image (see [Build](#build)).
