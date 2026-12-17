@@ -4,10 +4,10 @@ An unofficial Docker image for SuiteCRM.
 
 ## Build
 
-Build the image from the `src` directory (the Dockerfile lives there):
+Build the image using the `build.sh` script:
 
 ```bash
-docker build --build-arg BUILD_DATE="$(date -u +'%Y-%m-%dT%H:%M:%SZ')" -t local/suitecrm:8.10.2 src
+./build.sh 8.10.2
 ```
 
 ## Configuration
