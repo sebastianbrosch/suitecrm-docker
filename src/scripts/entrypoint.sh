@@ -67,7 +67,7 @@ function require_env() {
 #   1 if SuiteCRM is not fully installed or not ready to use.
 ###############################################################################
 function is_installed() {
-  /usr/local/bin/suitecrm-ready
+  gosu www-data /usr/local/bin/suitecrm-ready
 }
 
 ###############################################################################
