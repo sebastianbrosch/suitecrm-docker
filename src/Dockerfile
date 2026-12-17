@@ -1,7 +1,9 @@
-FROM php:8.4-apache
+FROM php:8.4-apache@sha256:db8dc42d99cf6e968d1c0279d5d06f3aa505841e0b20eca41ef91965d90dc60c
 
 ARG BUILD_DATE
-ARG SUITECRM_VERSION=8.10.2
+ARG SUITECRM_VERSION
+ARG SUITECRM_SHA256
+ARG PHP_EXT_INSTALLER_VERSION=2.13.4
 
 ENV SUITECRM_VERSION=${SUITECRM_VERSION} \
     SUITECRM_AUTO_INSTALL=false \
@@ -11,7 +13,7 @@ ENV SUITECRM_VERSION=${SUITECRM_VERSION} \
     TZ=Europe/Berlin
 
 # PHP Extension Installer
-ADD --chmod=0755 https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions /usr/local/bin/
+ADD --chmod=0755 https://github.com/mlocati/docker-php-extension-installer/releases/download/${PHP_EXT_INSTALLER_VERSION}/install-php-extensions /usr/local/bin/
 
 # PHP Extensions
 RUN install-php-extensions \
@@ -55,13 +57,15 @@ COPY conf/php.ini /usr/local/etc/php/conf.d/suitecrm.ini
 COPY conf/supervisord.conf /etc/supervisor/supervisord.conf
 
 # SuiteCRM Package
-ADD https://github.com/SuiteCRM/SuiteCRM-Core/releases/download/v${SUITECRM_VERSION}/SuiteCRM-${SUITECRM_VERSION}.zip /tmp/suitecrm.zip
+ADD --checksum=sha256:${SUITECRM_SHA256} \
+    https://github.com/SuiteCRM/SuiteCRM-Core/releases/download/v${SUITECRM_VERSION}/SuiteCRM-${SUITECRM_VERSION}.zip \
+    /opt/suitecrm-package/SuiteCRM-${SUITECRM_VERSION}.zip
 
 # Keep the package for in-place upgrades. The entrypoint stages it into the
 # application's tmp/package/upgrade directory when a version change is detected.
-RUN mkdir -p /opt/suitecrm /opt/suitecrm-package \
-    && unzip -q /tmp/suitecrm.zip -d /opt/suitecrm \
-    && mv /tmp/suitecrm.zip "/opt/suitecrm-package/SuiteCRM-${SUITECRM_VERSION}.zip" \
+RUN mkdir -p /opt/suitecrm \
+    && unzip -q /opt/suitecrm-package/SuiteCRM-${SUITECRM_VERSION}.zip \
+        -d /opt/suitecrm \
     && test -f /opt/suitecrm/bin/console \
     && test -f /opt/suitecrm/public/index.php
 
